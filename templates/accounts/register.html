@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Create {{ organization_label }} workspace · FreshTrack{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/landing.css' %}">{% endblock %}
+{% block guest_content %}
+<div class="ft-public"><div class="ft-admin-strip"><span>FRESHTRACK / CREATE WORKSPACE</span><a href="{% url 'admin:login' %}?next={% url 'admin_console' %}" class="ft-admin-link">Admin sign in ↗</a></div><header class="ft-site-header"><a class="ft-brand" href="{% url 'landing' %}"><span class="ft-brand-symbol"><i></i><i></i><i></i></span><span>freshtrack<span class="ft-brand-period">.</span><small>FOOD OPERATIONS PLATFORM</small></span></a><a class="ft-nav-cta" href="{% url 'landing' %}">Back to home ↗</a></header>
+<main class="ft-register-wrap"><section class="ft-register-intro"><span class="ft-section-label">{{ organization_label|upper }}</span><h1>Make room for<br><em>better decisions.</em></h1><p>Create a workspace for your organisation. Your data and tools will be scoped to this workspace type.</p><div class="ft-register-points"><span>✓ Secure sign-in</span><span>✓ Organisation-specific portal</span><span>✓ Upgrade-ready workflow</span></div></section><section class="ft-register-panel"><span class="ft-section-label">GET STARTED</span><h2>Create your workspace</h2><p>Enter your organisation and account details.</p>
+{% if form.non_field_errors %}<div class="ft-form-errors">{{ form.non_field_errors }}</div>{% endif %}
+<form method="post" class="ft-register-form">{% csrf_token %}{% for field in form %}<div class="ft-form-field"><label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span>*</span>{% endif %}</label>{{ field }}{% if field.help_text %}<small>{{ field.help_text|safe }}</small>{% endif %}{% for error in field.errors %}<div class="ft-form-errors"><p>{{ error }}</p></div>{% endfor %}</div>{% endfor %}<button type="submit" class="ft-button ft-button-dark">Create workspace <span>↗</span></button></form>
+<p class="ft-login-switch">Already registered? <a href="{% url login_route %}">Sign in to this portal</a></p><p class="ft-login-switch">Need a different type? <a href="{% url 'register' %}">Choose another workspace type</a></p></section></main></div>
+{% endblock %}

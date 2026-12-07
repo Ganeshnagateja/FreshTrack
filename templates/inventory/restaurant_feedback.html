@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Donor feedback · FreshTrack{% endblock %}
+{% block breadcrumb %}Restaurant / Donor feedback{% endblock %}
+{% block content %}
+<section class="page-heading"><div><div class="eyebrow">TRUST &amp; FOOD QUALITY <span class="eyebrow-line"></span></div><h1>Donor feedback<span class="heading-period">.</span></h1><p>Verified feedback from NGO partners after completed handoffs. Reviews appear here only after platform moderation.</p></div><a class="button button-secondary" href="{% url 'surplus_management' %}">← Surplus offers</a></section>
+<section class="feedback-rating-grid">
+  <article class="panel feedback-rating-primary"><span class="eyebrow">OVERALL EXPERIENCE</span><strong>{% if summary.average %}{{ summary.average|floatformat:1 }}<small>/5</small>{% else %}—{% endif %}</strong><p>Average of {{ summary.count }} published review{{ summary.count|pluralize }}</p></article>
+  <article class="panel feedback-rating-stat"><span>Food condition</span><strong>{% if summary.food_condition %}{{ summary.food_condition|floatformat:1 }}/5{% else %}—{% endif %}</strong></article>
+  <article class="panel feedback-rating-stat"><span>Taste</span><strong>{% if summary.taste %}{{ summary.taste|floatformat:1 }}/5{% else %}—{% endif %}</strong></article>
+  <article class="panel feedback-rating-stat"><span>Packaging</span><strong>{% if summary.packaging %}{{ summary.packaging|floatformat:1 }}/5{% else %}—{% endif %}</strong></article>
+  <article class="panel feedback-rating-stat"><span>Pickup coordination</span><strong>{% if summary.pickup %}{{ summary.pickup|floatformat:1 }}/5{% else %}—{% endif %}</strong></article>
+</section>
+<section class="panel recent-panel"><div class="panel-header"><div><div class="eyebrow">PARTNER REVIEWS</div><h2>Published feedback</h2><p>Each review below is tied to a completed donation listing and an NGO recipient workspace.</p></div></div>
+{% if feedback %}<div class="feedback-review-list">{% for review in feedback %}<article class="feedback-review-card"><div class="feedback-review-head"><div><strong>{{ review.listing.item.name }}</strong><small>{{ review.recipient_organization.name }} · {{ review.created_at|date:'d M Y' }}</small></div><div class="feedback-overall"><strong>{{ review.overall_rating }}/5</strong><span>{% if review.would_recommend %}Would recommend{% else %}Would not recommend yet{% endif %}</span></div></div><div class="feedback-subratings"><span>Food condition <b>{{ review.food_condition_rating }}/5</b></span><span>Taste <b>{{ review.taste_rating }}/5</b></span><span>Packaging <b>{{ review.packaging_rating }}/5</b></span><span>Pickup <b>{{ review.pickup_experience_rating }}/5</b></span></div>{% if review.comment %}<blockquote>{{ review.comment }}</blockquote>{% else %}<p class="muted-copy">No written comment was provided.</p>{% endif %}<div class="feedback-review-foot"><span>Completed donation · {{ review.listing.quantity|floatformat:3 }} {{ review.listing.item.unit }}</span><span>Moderated and published</span></div></article>{% endfor %}</div>{% else %}<div class="empty-state"><span class="empty-illustration">✳</span><strong>No published feedback yet</strong><p>After an NGO completes a donation and submits feedback, an administrator can review it before it appears here.</p></div>{% endif %}
+</section>
+{% endblock %}

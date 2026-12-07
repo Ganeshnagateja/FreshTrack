@@ -1,0 +1,370 @@
+{
+  "dataset_origin": "synthetic_demo",
+  "training_rows": 12468,
+  "supervised_rows": 12804,
+  "series_count": 12,
+  "date_start": "2023-10-26",
+  "date_end": "2026-10-24",
+  "holdout_start": "2026-09-27",
+  "holdout_end": "2026-10-24",
+  "holdout_days": 28,
+  "metrics": {
+    "lagged_gradient_boosting": {
+      "mae": 2.3822,
+      "rmse": 3.4623,
+      "wape_percent": 11.529,
+      "smape_percent": 11.588
+    },
+    "seasonal_naive": {
+      "mae": 3.175,
+      "rmse": 4.329,
+      "wape_percent": 15.365,
+      "smape_percent": 15.698
+    }
+  },
+  "per_series": {
+    "DEMO-APL-001": {
+      "gradient_boosting": {
+        "mae": 1.9971,
+        "rmse": 2.2685,
+        "wape_percent": 16.865,
+        "smape_percent": 16.157
+      },
+      "seasonal_naive": {
+        "mae": 2.928,
+        "rmse": 3.684,
+        "wape_percent": 24.727,
+        "smape_percent": 21.2
+      },
+      "holdout_points": 28
+    },
+    "DEMO-BAN-001": {
+      "gradient_boosting": {
+        "mae": 1.8806,
+        "rmse": 2.2714,
+        "wape_percent": 10.257,
+        "smape_percent": 10.354
+      },
+      "seasonal_naive": {
+        "mae": 3.1494,
+        "rmse": 3.9921,
+        "wape_percent": 17.177,
+        "smape_percent": 18.648
+      },
+      "holdout_points": 28
+    },
+    "DEMO-BRD-001": {
+      "gradient_boosting": {
+        "mae": 4.341,
+        "rmse": 6.1968,
+        "wape_percent": 10.981,
+        "smape_percent": 10.636
+      },
+      "seasonal_naive": {
+        "mae": 6.0949,
+        "rmse": 7.164,
+        "wape_percent": 15.418,
+        "smape_percent": 16.048
+      },
+      "holdout_points": 28
+    },
+    "DEMO-CHK-001": {
+      "gradient_boosting": {
+        "mae": 2.0533,
+        "rmse": 2.5126,
+        "wape_percent": 12.645,
+        "smape_percent": 12.591
+      },
+      "seasonal_naive": {
+        "mae": 2.9198,
+        "rmse": 3.4815,
+        "wape_percent": 17.982,
+        "smape_percent": 18.35
+      },
+      "holdout_points": 28
+    },
+    "DEMO-EGG-001": {
+      "gradient_boosting": {
+        "mae": 4.6653,
+        "rmse": 6.075,
+        "wape_percent": 13.922,
+        "smape_percent": 13.801
+      },
+      "seasonal_naive": {
+        "mae": 4.7768,
+        "rmse": 6.1661,
+        "wape_percent": 14.255,
+        "smape_percent": 14.685
+      },
+      "holdout_points": 28
+    },
+    "DEMO-JUI-001": {
+      "gradient_boosting": {
+        "mae": 1.102,
+        "rmse": 1.305,
+        "wape_percent": 13.995,
+        "smape_percent": 13.66
+      },
+      "seasonal_naive": {
+        "mae": 0.9198,
+        "rmse": 1.1861,
+        "wape_percent": 11.681,
+        "smape_percent": 11.644
+      },
+      "holdout_points": 28
+    },
+    "DEMO-MIL-001": {
+      "gradient_boosting": {
+        "mae": 3.7851,
+        "rmse": 4.7605,
+        "wape_percent": 11.995,
+        "smape_percent": 12.102
+      },
+      "seasonal_naive": {
+        "mae": 5.1362,
+        "rmse": 6.3272,
+        "wape_percent": 16.276,
+        "smape_percent": 16.828
+      },
+      "holdout_points": 28
+    },
+    "DEMO-POT-001": {
+      "gradient_boosting": {
+        "mae": 2.1293,
+        "rmse": 2.7965,
+        "wape_percent": 9.186,
+        "smape_percent": 9.365
+      },
+      "seasonal_naive": {
+        "mae": 2.6044,
+        "rmse": 3.1891,
+        "wape_percent": 11.235,
+        "smape_percent": 11.409
+      },
+      "holdout_points": 28
+    },
+    "DEMO-RIC-001": {
+      "gradient_boosting": {
+        "mae": 1.6216,
+        "rmse": 1.8708,
+        "wape_percent": 11.579,
+        "smape_percent": 11.644
+      },
+      "seasonal_naive": {
+        "mae": 2.3354,
+        "rmse": 2.8639,
+        "wape_percent": 16.676,
+        "smape_percent": 16.118
+      },
+      "holdout_points": 28
+    },
+    "DEMO-SPN-001": {
+      "gradient_boosting": {
+        "mae": 0.8227,
+        "rmse": 1.0845,
+        "wape_percent": 9.116,
+        "smape_percent": 9.178
+      },
+      "seasonal_naive": {
+        "mae": 1.2683,
+        "rmse": 1.7062,
+        "wape_percent": 14.054,
+        "smape_percent": 13.598
+      },
+      "holdout_points": 28
+    },
+    "DEMO-TOM-001": {
+      "gradient_boosting": {
+        "mae": 2.0604,
+        "rmse": 2.6918,
+        "wape_percent": 10.508,
+        "smape_percent": 10.568
+      },
+      "seasonal_naive": {
+        "mae": 2.2563,
+        "rmse": 3.2537,
+        "wape_percent": 11.507,
+        "smape_percent": 12.011
+      },
+      "holdout_points": 28
+    },
+    "DEMO-YOG-001": {
+      "gradient_boosting": {
+        "mae": 2.128,
+        "rmse": 2.7964,
+        "wape_percent": 9.15,
+        "smape_percent": 9.002
+      },
+      "seasonal_naive": {
+        "mae": 3.7109,
+        "rmse": 4.5391,
+        "wape_percent": 15.956,
+        "smape_percent": 17.838
+      },
+      "holdout_points": 28
+    }
+  },
+  "models_available": [
+    "lagged_gradient_boosting",
+    "seasonal_naive",
+    "category_specific_gradient_boosting"
+  ],
+  "optional_models": {
+    "prophet": "not trained by default; enable with --include-prophet and install ml_service/requirements-models.txt",
+    "lstm": "not trained by default; enable with --include-lstm and install ml_service/requirements-models.txt"
+  },
+  "target_integrity": "sales_quantity target values were never imputed; invalid/missing target rows were dropped during cleaning.",
+  "best_model": "lagged_gradient_boosting",
+  "best_model_selection_rule": "Lower aggregate WAPE on a chronological recursive holdout; seasonal-naive is retained if it is more accurate.",
+  "interval_abs_error_p90": 5.2303,
+  "category_training": {
+    "status": "trained",
+    "trained_categories": 6,
+    "category_count": 6,
+    "dataset_directory": "artifacts/category_datasets",
+    "categories": {
+      "Bakery": {
+        "status": "trained",
+        "category_key": "bakery",
+        "series_count": 1,
+        "rows": 1095,
+        "best_model": "lagged_gradient_boosting",
+        "metrics": {
+          "lagged_gradient_boosting": {
+            "mae": 4.6935,
+            "rmse": 6.4356,
+            "wape_percent": 11.873,
+            "smape_percent": 11.603
+          },
+          "seasonal_naive": {
+            "mae": 6.0949,
+            "rmse": 7.164,
+            "wape_percent": 15.418,
+            "smape_percent": 16.048
+          }
+        },
+        "dataset_origin": "synthetic_demo"
+      },
+      "Beverages": {
+        "status": "trained",
+        "category_key": "beverages",
+        "series_count": 1,
+        "rows": 1095,
+        "best_model": "seasonal_naive",
+        "metrics": {
+          "lagged_gradient_boosting": {
+            "mae": 0.9244,
+            "rmse": 1.1772,
+            "wape_percent": 11.739,
+            "smape_percent": 11.548
+          },
+          "seasonal_naive": {
+            "mae": 0.9198,
+            "rmse": 1.1861,
+            "wape_percent": 11.681,
+            "smape_percent": 11.644
+          }
+        },
+        "dataset_origin": "synthetic_demo"
+      },
+      "Dairy & Eggs": {
+        "status": "trained",
+        "category_key": "dairy-eggs",
+        "series_count": 3,
+        "rows": 3285,
+        "best_model": "lagged_gradient_boosting",
+        "metrics": {
+          "lagged_gradient_boosting": {
+            "mae": 3.3387,
+            "rmse": 4.652,
+            "wape_percent": 11.34,
+            "smape_percent": 10.968
+          },
+          "seasonal_naive": {
+            "mae": 4.5413,
+            "rmse": 5.7346,
+            "wape_percent": 15.425,
+            "smape_percent": 16.45
+          }
+        },
+        "dataset_origin": "synthetic_demo"
+      },
+      "Dry Goods & Grains": {
+        "status": "trained",
+        "category_key": "dry-goods-grains",
+        "series_count": 1,
+        "rows": 1095,
+        "best_model": "lagged_gradient_boosting",
+        "metrics": {
+          "lagged_gradient_boosting": {
+            "mae": 1.5565,
+            "rmse": 1.9006,
+            "wape_percent": 11.114,
+            "smape_percent": 11.05
+          },
+          "seasonal_naive": {
+            "mae": 2.3354,
+            "rmse": 2.8639,
+            "wape_percent": 16.676,
+            "smape_percent": 16.118
+          }
+        },
+        "dataset_origin": "synthetic_demo"
+      },
+      "Meat & Seafood": {
+        "status": "trained",
+        "category_key": "meat-seafood",
+        "series_count": 1,
+        "rows": 1095,
+        "best_model": "lagged_gradient_boosting",
+        "metrics": {
+          "lagged_gradient_boosting": {
+            "mae": 2.2673,
+            "rmse": 2.8864,
+            "wape_percent": 13.963,
+            "smape_percent": 13.794
+          },
+          "seasonal_naive": {
+            "mae": 2.9198,
+            "rmse": 3.4815,
+            "wape_percent": 17.982,
+            "smape_percent": 18.35
+          }
+        },
+        "dataset_origin": "synthetic_demo"
+      },
+      "Vegetables & Fruits": {
+        "status": "trained",
+        "category_key": "vegetables-fruits",
+        "series_count": 5,
+        "rows": 5475,
+        "best_model": "lagged_gradient_boosting",
+        "metrics": {
+          "lagged_gradient_boosting": {
+            "mae": 1.8094,
+            "rmse": 2.3168,
+            "wape_percent": 11.035,
+            "smape_percent": 11.375
+          },
+          "seasonal_naive": {
+            "mae": 2.4413,
+            "rmse": 3.2612,
+            "wape_percent": 14.888,
+            "smape_percent": 15.373
+          }
+        },
+        "dataset_origin": "synthetic_demo"
+      }
+    }
+  },
+  "optional_training": {
+    "prophet": {
+      "status": "not_requested",
+      "instruction": "Install ml_service/requirements-models.txt and pass --include-prophet to train Prophet candidates."
+    },
+    "lstm": {
+      "status": "not_requested",
+      "instruction": "Install ml_service/requirements-models.txt and pass --include-lstm to train the LSTM candidate."
+    }
+  }
+}

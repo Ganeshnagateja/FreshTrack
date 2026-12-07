@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Sustainability impact · FreshTrack{% endblock %}
+{% block breadcrumb %}Network / Sustainability impact{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/redistribution.css' %}">{% endblock %}
+{% block content %}{% include 'inventory/impact_dashboard_content.html' %}{% endblock %}
+{% block guest_content %}{% if user.is_superuser %}{% include 'inventory/impact_dashboard_content.html' %}{% endif %}{% endblock %}
+{% block extra_js %}<script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script><script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script><script src="{% static 'js/portal_dashboard.js' %}"></script>{% endblock %}

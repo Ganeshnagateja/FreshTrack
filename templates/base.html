@@ -1,0 +1,123 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17213d">
+  <meta name="color-scheme" content="light">
+  <title>{% block title %}FreshTrack · Inventory operations{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/dispatch.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="dispatch-ui">
+<svg xmlns="http://www.w3.org/2000/svg" class="svg-defs" aria-hidden="true">
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16M8 9v6M12 9v6M16 9v6"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-plug" viewBox="0 0 24 24"><path d="M8 3v5M16 3v5M6 8h12v3a6 6 0 0 1-6 6h0a6 6 0 0 1-6-6V8ZM12 17v4"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m10.3 4.4-8 14A1.8 1.8 0 0 0 3.8 21h16.4a1.8 1.8 0 0 0 1.5-2.6l-8-14a1.9 1.9 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="i-trend" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-9M15 6h6v6"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M20 4c-8 0-14 3-14 10a6 6 0 0 0 6 6c7 0 8-8 8-16Z"/><path d="M3 21c4-7 8-10 13-13"/></symbol>
+</svg>
+{% if user.is_authenticated and user.organization_id and not user.is_staff and not user.is_superuser %}
+<div class="app-shell">
+  <header class="global-header">
+    <a href="{% if user.organization.kind == 'ngo' %}{% url 'ngo_dashboard' %}{% else %}{% url 'dashboard' %}{% endif %}" class="brand-lockup" aria-label="FreshTrack overview">
+      <span class="brand-mark"><span class="brand-mark-letter">F</span><i></i></span>
+      <span class="brand-copy"><strong>freshtrack<span>.</span></strong><small>INVENTORY OPERATIONS</small></span>
+    </a>
+    <div class="header-workspace"><span class="workspace-monogram">{{ user.organization.name|slice:":1"|upper }}</span><span><small>WORKSPACE</small><strong>{{ user.organization.name }}</strong></span></div>
+    <button type="button" class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-controls="primaryNav" aria-expanded="false"><svg aria-hidden="true"><use href="#i-menu"></use></svg><span data-menu-label>Menu</span></button>
+    <nav class="primary-nav" id="primaryNav" aria-label="Primary navigation">
+      {% if user.organization.kind == 'ngo' %}
+      <a href="{% url 'ngo_dashboard' %}" class="nav-link {% if active_nav == 'ngo' %}active{% endif %}"><svg><use href="#i-grid"></use></svg><span>Donation board</span></a>
+      <a href="{% url 'ngo_dashboard' %}#requests" class="nav-link"><svg><use href="#i-box"></use></svg><span>My pickups</span></a>
+      <a href="{% url 'ngo_dashboard' %}#completed" class="nav-link"><svg><use href="#i-check"></use></svg><span>Received &amp; review</span></a>
+      <a href="{% url 'ngo_requirements' %}" class="nav-link {% if active_nav == 'needs' %}active{% endif %}"><svg><use href="#i-layers"></use></svg><span>Food needs</span></a>
+      <a href="{% url 'pickup_calendar' %}" class="nav-link {% if active_nav == 'pickups' %}active{% endif %}"><svg><use href="#i-calendar"></use></svg><span>Pickup calendar</span></a>
+      <a href="{% url 'impact_dashboard' %}" class="nav-link {% if active_nav == 'impact' %}active{% endif %}"><svg><use href="#i-trend"></use></svg><span>Impact</span></a>
+      <a href="{% url 'notification_center' %}" class="nav-link {% if active_nav == 'notifications' %}active{% endif %}"><svg><use href="#i-bell"></use></svg><span>Notifications</span></a>
+      {% else %}
+      <a href="{% url 'dashboard' %}" class="nav-link {% if active_nav == 'dashboard' %}active{% endif %}"><svg><use href="#i-grid"></use></svg><span>Overview</span></a>
+      <a href="{% url 'inventory_list' %}" class="nav-link {% if active_nav == 'inventory' %}active{% endif %}"><svg><use href="#i-box"></use></svg><span>Inventory</span><span class="nav-pill">{{ user.organization.inventory_items.count }}</span></a>
+      <a href="{% url 'purchase_commitments' %}" class="nav-link {% if active_nav == 'purchases' %}active{% endif %}"><svg><use href="#i-trend"></use></svg><span>Incoming stock</span></a>
+      <a href="{% url 'alert_center' %}" class="nav-link {% if active_nav == 'alerts' %}active{% endif %}"><svg><use href="#i-bell"></use></svg><span>Expiry</span></a>
+      <a href="{% url 'categories' %}" class="nav-link {% if active_nav == 'categories' %}active{% endif %}"><svg><use href="#i-layers"></use></svg><span>Categories</span></a>
+      <a href="{% url 'activity_log' %}" class="nav-link {% if active_nav == 'activity' %}active{% endif %}"><svg><use href="#i-clock"></use></svg><span>History</span></a>
+      <a href="{% url 'data_lab' %}" class="nav-link {% if active_nav == 'data-lab' %}active{% endif %}"><svg><use href="#i-trend"></use></svg><span>Data lab</span></a>
+      <a href="{% url 'ai_dashboard' %}" class="nav-link {% if active_nav == 'forecasts' %}active{% endif %}"><svg><use href="#i-trend"></use></svg><span>Forecasts</span></a>
+      <a href="{% url 'surplus_management' %}" class="nav-link {% if active_nav == 'surplus' %}active{% endif %}"><svg><use href="#i-leaf"></use></svg><span>Surplus</span></a>
+      <a href="{% url 'restaurant_feedback' %}" class="nav-link {% if active_nav == 'feedback' %}active{% endif %}"><svg><use href="#i-check"></use></svg><span>Donor feedback</span></a>
+      <a href="{% url 'pickup_calendar' %}" class="nav-link {% if active_nav == 'pickups' %}active{% endif %}"><svg><use href="#i-calendar"></use></svg><span>Pickup calendar</span></a>
+      <a href="{% url 'impact_dashboard' %}" class="nav-link {% if active_nav == 'impact' %}active{% endif %}"><svg><use href="#i-trend"></use></svg><span>Impact</span></a>
+      <a href="{% url 'notification_center' %}" class="nav-link {% if active_nav == 'notifications' %}active{% endif %}"><svg><use href="#i-bell"></use></svg><span>Notifications</span></a>
+      <a href="{% url 'restaurant_workspace_profile' %}" class="nav-link {% if active_nav == 'profile' %}active{% endif %}"><svg><use href="#i-layers"></use></svg><span>Location profile</span></a>
+      <a href="{% url 'integrations' %}" class="nav-link {% if active_nav == 'integrations' %}active{% endif %}"><svg><use href="#i-plug"></use></svg><span>Integrations</span></a>
+      {% endif %}
+    </nav>
+    <button type="button" class="nav-backdrop" id="navBackdrop" aria-label="Close navigation" hidden></button>
+    <div class="header-actions">
+      <button type="button" class="command-trigger" id="commandTrigger" aria-haspopup="dialog" aria-controls="commandOverlay" aria-expanded="false" aria-keyshortcuts="Control+K Meta+K"><svg><use href="#i-search"></use></svg><span>Find anything</span><kbd>⌘ K</kbd></button>
+      {% if user.organization.kind != 'ngo' %}<a class="header-alert" href="{% url 'alert_center' %}" aria-label="Open expiry alerts"><svg><use href="#i-bell"></use></svg><i></i></a>{% endif %}
+      <div class="header-user"><span class="profile-avatar">{{ user.display_name|slice:":1"|upper }}</span><span class="header-user-copy"><strong>{{ user.display_name }}</strong><small>{{ user.email|default:user.username }}</small></span><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="logout-button" aria-label="Sign out" title="Sign out">↗</button></form></div>
+    </div>
+  </header>
+  <div class="main-shell">
+    <div class="signal-strip"><span class="signal-square"></span><span class="signal-label">STOCKROOM / CONTROL DESK</span><span class="signal-divider"></span><span class="signal-current">{% block breadcrumb %}Overview{% endblock %}</span><span class="signal-spacer"></span><span class="system-status"><i></i> SYSTEM READY</span></div>
+    <main class="page-content">
+      {% if messages %}<div class="messages">{% for message in messages %}<div class="message {{ message.tags }}"><span>{{ message }}</span><button type="button" class="message-close" aria-label="Dismiss">×</button></div>{% endfor %}</div>{% endif %}
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="app-footer"><span><b>F.</b> FRESHTRACK <span class="footer-divider">/</span> INVENTORY OPERATIONS</span><span>Precision today. Less waste tomorrow.</span></footer>
+  </div>
+  <div class="command-overlay" id="commandOverlay" hidden>
+    <section class="command-dialog" id="commandPalette" role="dialog" aria-modal="true" aria-labelledby="commandTitle" aria-describedby="commandHint">
+      <div class="command-search-wrap"><svg aria-hidden="true"><use href="#i-search"></use></svg><input class="command-search" id="commandSearch" type="search" autocomplete="off" placeholder="Search pages and actions…" aria-label="Search FreshTrack pages"><button type="button" class="icon-button" id="commandClose" aria-label="Close quick find">×</button></div>
+      <div class="command-section-label" id="commandTitle">JUMP TO</div>
+      <nav class="command-list" aria-label="Quick navigation actions">
+        {% if user.organization.kind == 'ngo' %}
+        <a class="command-link" href="{% url 'ngo_dashboard' %}" data-command-link data-search="NGO donations board available food offers pickups requests"><svg><use href="#i-grid"></use></svg><span>Donation board</span><span class="command-arrow">↵</span></a>
+        {% else %}
+        <a class="command-link" href="{% url 'dashboard' %}" data-command-link data-search="dashboard overview home"><svg><use href="#i-grid"></use></svg><span>Overview dashboard</span><span class="command-arrow">↵</span></a>
+        <a class="command-link" href="{% url 'inventory_list' %}" data-command-link data-search="inventory stock items search"><svg><use href="#i-box"></use></svg><span>Browse inventory</span><span class="command-arrow">↵</span></a>
+        <a class="command-link" href="{% url 'inventory_create' %}" data-command-link data-search="new add create product item"><svg><use href="#i-plus"></use></svg><span>Add inventory item</span><span class="command-arrow">↵</span></a>
+        <a class="command-link" href="{% url 'inventory_import' %}" data-command-link data-search="csv upload bulk import spreadsheet"><svg><use href="#i-upload"></use></svg><span>Import a CSV file</span><span class="command-arrow">↵</span></a>
+        <a class="command-link" href="{% url 'purchase_commitments' %}" data-command-link data-search="incoming stock purchase commitment expected delivery receipts"><svg><use href="#i-trend"></use></svg><span>Incoming stock</span><span class="command-arrow">↵</span></a>
+        <a class="command-link" href="{% url 'alert_center' %}" data-command-link data-search="expiry alerts expired expiring soon"><svg><use href="#i-bell"></use></svg><span>Expiry watchlist</span><span class="command-arrow">↵</span></a>
+        <a class="command-link" href="{% url 'categories' %}" data-command-link data-search="food categories taxonomy storage perishability"><svg><use href="#i-layers"></use></svg><span>Food categories</span><span class="command-arrow">↵</span></a>
+        <a class="command-link" href="{% url 'activity_log' %}" data-command-link data-search="stock history activity movements received waste"><svg><use href="#i-clock"></use></svg><span>Stock activity</span><span class="command-arrow">↵</span></a>
+        <a class="command-link" href="{% url 'data_lab' %}" data-command-link data-search="historical data sales purchases waste records dataset export preprocessing"><svg><use href="#i-trend"></use></svg><span>Historical data lab</span><span class="command-arrow">↵</span></a>
+        <a class="command-link" href="{% url 'ai_dashboard' %}" data-command-link data-search="AI analytics forecast demand waste risk reorder recommendation models"><svg><use href="#i-trend"></use></svg><span>Forecasts &amp; waste risk</span><span class="command-arrow">↵</span></a>
+        <a class="command-link" href="{% url 'surplus_management' %}" data-command-link data-search="surplus donations marketplace NGO offers"><svg><use href="#i-leaf"></use></svg><span>Surplus offers</span><span class="command-arrow">↵</span></a>
+        <a class="command-link" href="{% url 'restaurant_feedback' %}" data-command-link data-search="NGO reviews food quality packaging pickup feedback rating"><svg><use href="#i-check"></use></svg><span>Donor feedback</span><span class="command-arrow">↵</span></a>
+        <a class="command-link" href="{% url 'integrations' %}" data-command-link data-search="POS api integrations keys connect"><svg><use href="#i-plug"></use></svg><span>POS integrations</span><span class="command-arrow">↵</span></a>
+        {% endif %}
+      </nav>
+      <div class="command-empty" id="commandEmpty">No matching page. Try “inventory”, “expiry” or “CSV”.</div>
+      <div class="command-footer" id="commandHint"><span><kbd>Esc</kbd> close</span><span>FRESHTRACK / QUICK JUMP</span></div>
+    </section>
+  </div>
+</div>
+{% else %}
+{% if messages %}<div class="guest-messages">{% for message in messages %}<div class="message {{ message.tags }}"><span>{{ message }}</span></div>{% endfor %}</div>{% endif %}
+{% block guest_content %}{% endblock %}
+{% endif %}
+<script src="{% static 'js/app.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

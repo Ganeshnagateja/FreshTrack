@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Edit food need · FreshTrack{% endblock %}
+{% block breadcrumb %}NGO / Edit food need{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/redistribution.css' %}">{% endblock %}
+{% block content %}
+<section class="page-heading dashboard-heading"><div><div class="eyebrow">MATCHING PROFILE <span class="eyebrow-line"></span></div><h1>Edit food need<span class="heading-period">.</span></h1><p>Update the category, keywords, quantity range, priority or search radius used to rank available food offers.</p></div><div class="heading-actions"><a class="button button-secondary" href="{% url 'ngo_requirements' %}">Back to food needs</a></div></section>
+<section class="panel form-panel"><form method="post" class="item-form">{% csrf_token %}{% if form.non_field_errors %}<div class="form-alert">{{ form.non_field_errors }}</div>{% endif %}<div class="form-grid">{% for field in form %}<div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="required-star">*</span>{% endif %}</label>{{ field }}{% if field.help_text %}<div class="field-help">{{ field.help_text }}</div>{% endif %}{% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>{% endfor %}</div><div class="form-actions"><a class="button button-secondary" href="{% url 'ngo_requirements' %}">Cancel</a><button type="submit" class="button button-primary">Save changes</button></div></form></section>
+{% endblock %}

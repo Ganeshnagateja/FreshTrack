@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Historical data lab · FreshTrack{% endblock %}
+{% block breadcrumb %}Historical data lab{% endblock %}
+{% block content %}
+<section class="page-heading"><div><div class="eyebrow">DATA FOUNDATION <span class="eyebrow-line"></span></div><h1>Historical data lab<span class="heading-period">.</span></h1><p>Collect and quality-check dated sales, purchases and waste records, then prepare transparent daily or weekly datasets. <strong>No AI forecasting runs in this module.</strong></p></div><div class="heading-actions"><a href="{% url 'historical_record_create' %}" class="button button-primary"><svg><use href="#i-plus"></use></svg> Add record</a><a href="{% url 'historical_csv_import' %}" class="button button-secondary"><svg><use href="#i-upload"></use></svg> Import CSV</a></div></section>
+
+<section class="data-lab-callout"><span class="data-lab-callout-mark">01</span><div><strong>Prepare trustworthy history before training a model.</strong><p>These records are separate from current stock adjustments. Adding a historical sale, purchase or waste entry does <b>not</b> change the inventory quantity.</p></div><span class="data-lab-status">NON-AI FOUNDATION</span></section>
+{% if inventory_item_count == 0 %}<section class="data-quality-note data-prerequisite-note"><span>!</span><p><strong>First step:</strong> Add inventory items before entering history. For future product-level reporting, assign each product a stable SKU. <a href="{% url 'inventory_create' %}">Add inventory item →</a></p></section>{% endif %}
+
+<section class="metric-grid data-lab-metrics" aria-label="Historical data summary">
+  <article class="metric-card metric-light"><div class="metric-card-top"><span class="metric-label">Historical records</span><span class="metric-icon blue-icon"><svg><use href="#i-layers"></use></svg></span></div><div class="metric-value">{{ stats.total }}</div><div class="metric-footnote">All sales, receipts and waste events in this workspace</div></article>
+  <article class="metric-card metric-light"><div class="metric-card-top"><span class="metric-label">Sales records</span><span class="metric-icon green-icon"><svg><use href="#i-trend"></use></svg></span></div><div class="metric-value">{{ stats.sales }}</div><div class="metric-footnote">Observed demand, not a forecast</div></article>
+  <article class="metric-card metric-light"><div class="metric-card-top"><span class="metric-label">Purchase records</span><span class="metric-icon amber-icon"><svg><use href="#i-box"></use></svg></span></div><div class="metric-value">{{ stats.purchases }}</div><div class="metric-footnote">Recorded incoming stock events</div></article>
+  <article class="metric-card metric-light"><div class="metric-card-top"><span class="metric-label">Waste records</span><span class="metric-icon red-icon"><svg><use href="#i-alert"></use></svg></span></div><div class="metric-value">{{ stats.waste }}</div><div class="metric-footnote">Known waste events for later analysis</div></article>
+</section>
+
+<div class="data-lab-grid">
+  <section class="panel data-lab-panel"><div class="panel-header"><div><div class="eyebrow">DATA QUALITY</div><h2>Coverage &amp; completeness</h2><p>Check whether the data is ready to be exported for later model work.</p></div><span class="data-lab-count">{{ stats.products }} product{{ stats.products|pluralize }}</span></div>
+    <div class="data-quality-grid">
+      <div class="data-quality-cell"><span>Distinct recorded dates</span><strong>{{ stats.recorded_dates }}</strong></div>
+      <div class="data-quality-cell"><span>Records without a reference</span><strong>{{ stats.missing_references }}</strong></div>
+      <div class="data-quality-cell"><span>Sales without unit price</span><strong>{{ stats.sales_unpriced }}</strong></div>
+      <div class="data-quality-cell"><span>Purchases without unit cost</span><strong>{{ stats.purchases_unpriced }}</strong></div>
+    </div>
+    <div class="data-quality-note"><span>i</span><p>Unit prices are optional for quantity-based time series. Dates with no imported activity are not assumed to mean zero sales unless you explicitly select gap filling in the dataset builder and your source records are complete for that period.</p></div>
+  </section>
+  <section class="panel data-lab-panel data-lab-actions"><div class="panel-header"><div><div class="eyebrow">WORKFLOW</div><h2>Bring in historical activity</h2><p>Use item-level records tied to a product in your workspace.</p></div></div>
+    <a class="data-action-row" href="{% url 'historical_record_create' %}"><span class="data-action-icon"><svg><use href="#i-plus"></use></svg></span><span><strong>Add one record</strong><small>Enter a sale, purchase/receipt, or waste event manually.</small></span><b>→</b></a>
+    <a class="data-action-row" href="{% url 'historical_csv_import' %}"><span class="data-action-icon"><svg><use href="#i-upload"></use></svg></span><span><strong>Import a history CSV</strong><small>Bulk import dated records with line-by-line validation.</small></span><b>→</b></a>
+    <a class="data-action-row" href="{% url 'historical_csv_template' %}"><span class="data-action-icon data-action-csv">CSV</span><span><strong>Download CSV template</strong><small>Header-only template with supported data fields.</small></span><b>↓</b></a>
+  </section>
+</div>
+
+<section class="panel dataset-builder"><div class="panel-header"><div><div class="eyebrow">DETERMINISTIC PREPROCESSING</div><h2>Build a daily or weekly dataset</h2><p>Aggregate recorded activity into one row per product and period. This step only cleans and summarizes observed data; it does not train a model or generate predictions.</p></div><span class="dataset-badge">DATASET BUILDER</span></div>
+  <form method="get" class="dataset-filter-form"><input type="hidden" name="run" value="1">
+    <div class="form-field"><label for="id_start_date">Start date</label>{{ dataset_form.start_date }}{% for error in dataset_form.start_date.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+    <div class="form-field"><label for="id_end_date">End date</label>{{ dataset_form.end_date }}{% for error in dataset_form.end_date.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+    <div class="form-field"><label for="id_grain">Aggregation</label>{{ dataset_form.grain }}{% for error in dataset_form.grain.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+    <div class="form-field dataset-product-field"><label for="id_item">Product filter</label>{{ dataset_form.item }}<small class="field-help">Leave blank to include every product with records in this date window.</small>{% for error in dataset_form.item.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+    <label class="gap-fill-control"><span class="gap-fill-checkbox">{{ dataset_form.fill_missing_dates }}</span><span><strong>{{ dataset_form.fill_missing_dates.label }}</strong><small>{{ dataset_form.fill_missing_dates.help_text }}</small></span></label>
+    {% for error in dataset_form.non_field_errors %}<span class="field-error dataset-error">{{ error }}</span>{% endfor %}
+    <div class="dataset-submit"><button type="submit" class="button button-primary">Prepare preview <svg><use href="#i-arrow"></use></svg></button><span>Maximum date range: 5 years</span></div>
+  </form>
+  {% if dataset_generated %}
+    <div class="dataset-result-head"><div><div class="eyebrow">PREPROCESSED OUTPUT</div><h3>{{ dataset_total }} row{{ dataset_total|pluralize }} prepared</h3><p>Previewing up to {{ dataset_preview_limit }} rows. Download to get the complete filtered dataset.</p></div><a class="button button-secondary" href="{% url 'historical_dataset_export' %}?{{ query_string }}"><svg><use href="#i-upload"></use></svg> Download dataset CSV</a></div>
+    {% if dataset_rows %}<div class="table-wrap dataset-table-wrap"><table class="data-table compact-table"><thead><tr><th>Period start</th><th>Period end</th><th>SKU / ID</th><th>Product</th><th>Sales qty</th><th>Purchase qty</th><th>Waste qty</th><th>Sales value</th><th>Purchase value</th><th>Observed days</th><th>Zero-filled days</th></tr></thead><tbody>{% for row in dataset_rows %}<tr><td>{{ row.period_start|date:'Y-m-d' }}</td><td>{{ row.period_end|date:'Y-m-d' }}</td><td><code>{{ row.sku }}</code></td><td><strong>{{ row.item_name }}</strong><small class="cell-subtext">{{ row.category }}</small></td><td>{{ row.sales_quantity|floatformat:3 }} {{ row.unit }}</td><td>{{ row.purchase_quantity|floatformat:3 }} {{ row.unit }}</td><td>{{ row.waste_quantity|floatformat:3 }} {{ row.unit }}</td><td>{{ row.sales_value|floatformat:2 }}</td><td>{{ row.purchase_value|floatformat:2 }}</td><td>{{ row.observed_days }}</td><td>{% if row.zero_filled_days %}<span class="status-chip status-amber">{{ row.zero_filled_days }}</span>{% else %}0{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+    {% else %}<div class="empty-state compact-empty"><strong>No historical records match those filters</strong><p>Add or import sales, purchase, or waste records for the selected dates, then rebuild the dataset.</p></div>{% endif %}
+  {% endif %}
+</section>
+
+<section class="panel data-records-panel"><div class="panel-header"><div><div class="eyebrow">LATEST ACTIVITY DATA</div><h2>Recently added records</h2><p>Historical observations are stored separately from current on-hand stock.</p></div><span class="result-count">{{ stats.total }} total</span></div>
+  {% if recent_records %}<div class="table-wrap"><table class="data-table"><thead><tr><th>Event date</th><th>Type</th><th>Product</th><th>Quantity</th><th>Source</th><th>Reference</th><th>Added by</th></tr></thead><tbody>{% for record in recent_records %}<tr><td><strong>{{ record.record_date|date:'d M Y' }}</strong></td><td><span class="historical-type type-{{ record.record_type }}">{{ record.get_record_type_display }}</span></td><td><div class="table-item"><span class="table-item-icon">{{ record.item.category.icon }}</span><strong>{{ record.item.name }}</strong></div><small class="cell-subtext">{{ record.item.sku|default:'No SKU' }}</small></td><td>{{ record.quantity|floatformat:3 }} {{ record.unit }}</td><td>{{ record.get_source_display }}</td><td>{{ record.reference|default:'—' }}</td><td>{{ record.created_by.display_name|default:'System' }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty-state"><span class="empty-illustration"><svg><use href="#i-trend"></use></svg></span><strong>No historical data yet</strong><p>Add a record manually or import a POS/sales history CSV to begin building a dataset.</p><div class="empty-actions"><a href="{% url 'historical_record_create' %}" class="button button-primary">Add first record</a><a href="{% url 'historical_csv_import' %}" class="button button-secondary">Import CSV</a></div></div>{% endif %}
+</section>
+{% endblock %}

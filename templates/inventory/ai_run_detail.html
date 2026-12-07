@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Forecast details · {{ run.item.name }} · FreshTrack{% endblock %}
+{% block breadcrumb %}Forecasts / {{ run.item.name }}{% endblock %}
+{% block content %}
+<section class="page-heading ai-page-heading"><div><div class="eyebrow">ANALYSIS RUN / {{ run.created_at|date:'Y-m-d H:i' }} <span class="eyebrow-line"></span></div><h1>{{ run.item.name }}<span class="heading-period">.</span></h1><p>{{ run.item.category.name }} · {{ run.item.unit }} · {{ run.history_points }} daily history points · {{ run.horizon_days }}-day forecast.</p></div><a href="{% url 'ai_dashboard' %}" class="button button-secondary">← All forecasts</a></section>
+
+<section class="ai-provenance-banner ai-provenance-strong">
+  <div class="ai-provenance-heading"><strong>Data and model provenance</strong><span class="risk-chip {% if run.data_origin == 'synthetic_demo' %}risk-moderate{% else %}risk-low{% endif %}">{% if run.data_origin == 'synthetic_demo' %}Synthetic demonstration{% else %}Workspace history{% endif %}</span></div>
+  <p>{% if run.data_origin == 'synthetic_demo' %}This run uses synthetic demo history. Treat the output as a workflow demonstration, not a real-store prediction.{% else %}This run uses sales history recorded in this workspace. Results still require ongoing validation against real outcomes.{% endif %}</p>
+  {% if metrics_meta.model_basis == 'bundled_synthetic_global_model' %}<p><strong>Model fallback:</strong> the item did not have enough observations for a product-specific Gradient Boosting fit. The bundled model trained on synthetic data was used. Do not use this as an operational forecast; add more item-specific history and regenerate.</p>{% endif %}
+  {% for warning in metrics_meta.model_warnings %}<p>{{ warning|cut:'_'|title }}</p>{% endfor %}
+</section>
+{% if data_age_days > 1 %}<section class="ai-freshness-banner ai-freshness-stale"><strong>Historical data is {{ data_age_days }} days old.</strong><p>This saved run ends on {{ run.history_end|date:'d M Y' }}. Import complete recent sales data and generate a fresh analysis before acting on this forecast.</p></section>{% elif data_age_days == 1 %}<section class="ai-freshness-banner ai-freshness-current"><strong>History current through yesterday.</strong><p>This is a normal daily cutoff. Future forecast dates begin after {{ run.history_end|date:'d M Y' }}.</p></section>{% endif %}
+{% if forecast_has_elapsed_days %}<section class="ai-freshness-banner ai-freshness-stale"><strong>{{ elapsed_forecast_days }} forecast day(s) have already elapsed.</strong><p>This is a saved historical run. Open Forecasts and generate a new analysis to see the remaining future window.</p></section>{% endif %}
+
+<section class="ai-run-summary-grid">
+  <article class="panel ai-run-summary"><div class="eyebrow">SELECTED MODEL</div><h2>{{ run.model_name }}</h2><p>Version {{ run.model_version }}. The product-level holdout comparison below uses a common chronological test window when available.</p><div class="ai-run-dates">{{ run.history_start|date:'d M Y' }} <span>→</span> {{ run.history_end|date:'d M Y' }}</div><div class="summary-meta-line">Data age: {% if data_age_days == 0 %}Today{% elif data_age_days == 1 %}1 day{% else %}{{ data_age_days }} days{% endif %}</div></article>
+  <article class="panel ai-run-summary"><div class="eyebrow">WASTE RISK</div>
+    {% if risk.assessable %}<div class="ai-risk-number">{{ risk.risk_score|floatformat:2 }}<small>/100</small></div><span class="risk-chip risk-{{ risk.risk_level }}">{{ risk.get_risk_level_display }}</span><p>{{ risk.projected_surplus_quantity|floatformat:3 }} {{ run.item.unit }} projected surplus across the complete expiry window.</p>
+    {% else %}<div class="ai-risk-number">—</div><span class="risk-chip risk-unknown">Not assessable</span><p>{{ risk.method_note|default:'A complete forecast through the expiry date is required before a definitive score can be calculated.' }}</p>{% endif %}
+    {% if risk.forecast_window_limited %}<div class="ai-inline-warning"><strong>Provisional assessment</strong><span>The expiry date is beyond the stored forecast horizon. FreshTrack has intentionally withheld a definitive risk score.</span></div>{% endif %}
+  </article>
+  <article class="panel ai-run-summary"><div class="eyebrow">REORDER SUGGESTION</div><div class="ai-risk-number">{{ recommendation.suggested_quantity|floatformat:3 }}<small> {{ run.item.unit }}</small></div><p>Suggested purchase after considering forecast demand, safety stock, current stock and eligible incoming deliveries.</p>{% if recommendation.capacity_limited %}<span class="risk-chip risk-moderate">Capped by storage capacity</span>{% endif %}</article>
+</section>
+
+<section class="panel ai-forecast-panel"><div class="panel-header"><div><div class="eyebrow">PREDICTED DEMAND</div><h2>Next {{ run.horizon_days }} days</h2><p>The shaded band is an approximate interval based on holdout residuals, not a calibrated guarantee.</p></div><span class="dataset-badge">{{ run.item.unit }} / DAY</span></div>
+  {% if points %}<div class="ai-forecast-bars">{% for point in points %}<div class="ai-forecast-row"><div class="ai-forecast-date"><strong>{{ point.forecast_date|date:'D' }}</strong><small>{{ point.forecast_date|date:'d M' }}</small></div><div class="ai-forecast-bar-track"><span class="ai-forecast-range" style="width:{% widthratio point.upper_quantity max_quantity 100 %}%"></span><span class="ai-forecast-bar" style="width:{{ point.bar_width }}%"></span></div><div class="ai-forecast-values"><strong>{{ point.predicted_quantity|floatformat:3 }}</strong><small>{{ point.lower_quantity|floatformat:2 }} – {{ point.upper_quantity|floatformat:2 }}</small></div></div>{% endfor %}</div>{% else %}<div class="empty-state compact-empty"><strong>No forecast points saved</strong></div>{% endif %}
+</section>
+
+<section class="panel ai-forecast-panel"><div class="panel-header"><div><div class="eyebrow">AGGREGATED OUTLOOK</div><h2>Forecast demand by calendar week</h2><p>Weekly totals are sums of the stored daily predictions. Partial weeks show the number of days included; they are not separately trained weekly predictions.</p></div><span class="dataset-badge">{{ run.item.unit }} / WEEK</span></div>
+  {% if weekly_summary %}<div class="table-wrap"><table class="data-table"><thead><tr><th>Week starts</th><th>Week ends</th><th>Days covered</th><th>Predicted total</th></tr></thead><tbody>{% for week in weekly_summary %}<tr><td>{{ week.week_start|date:'d M Y' }}</td><td>{{ week.week_end|date:'d M Y' }}</td><td>{{ week.days_covered }} / 7</td><td><strong>{{ week.predicted_quantity|floatformat:3 }} {{ run.item.unit }}</strong></td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty-state compact-empty"><strong>No forecast points available</strong></div>{% endif %}
+</section>
+
+<div class="ai-work-grid ai-detail-grid">
+  <section class="panel ai-detail-panel"><div class="panel-header"><div><div class="eyebrow">WHY THIS RISK?</div><h2>Risk factors</h2><p>Readable reasons produced by the rule-based expiry and surplus calculation.</p></div></div>
+    {% if risk_reasons %}<div class="ai-reasons-list">{% for reason in risk_reasons %}<div class="ai-reason-row"><span>!</span><div><strong>{{ reason.label }}</strong>{% if reason.description %}<p>{{ reason.description }}</p>{% endif %}</div></div>{% endfor %}</div>{% else %}<div class="empty-state compact-empty"><strong>No additional risk flags</strong></div>{% endif %}
+    <p class="ai-panel-footnote">{{ risk.method_note }}</p>
+  </section>
+  <section class="panel ai-detail-panel"><div class="panel-header"><div><div class="eyebrow">REORDER POLICY</div><h2>Recommendation details</h2><p>Expected deliveries due inside the replenishment window are subtracted from the suggested order.</p></div></div>
+    <div class="ai-detail-kv">
+      <div><span>Current stock</span><strong>{{ recommendation.current_stock|floatformat:3 }} {{ run.item.unit }}</strong></div>
+      <div><span>Eligible incoming stock</span><strong>{{ recommendation.incoming_stock|floatformat:3 }} {{ run.item.unit }}</strong></div>
+      <div><span>Forecast demand</span><strong>{{ recommendation.forecast_demand|floatformat:3 }} {{ run.item.unit }}</strong></div>
+      <div><span>Safety stock</span><strong>{{ recommendation.safety_stock|floatformat:3 }} {{ run.item.unit }}</strong></div>
+      <div><span>Configured capacity</span><strong>{% if recommendation.storage_capacity != None %}{{ recommendation.storage_capacity|floatformat:3 }} {{ run.item.unit }}{% else %}Not configured{% endif %}</strong></div>
+      <div><span>Demand window</span><strong>{{ recommendation.demand_window_days }} days</strong></div>
+    </div>
+    {% if reorder_warnings %}<div class="ai-warning-list">{% for warning in reorder_warnings %}<p><span>⚠</span>{{ warning.label }}</p>{% endfor %}</div>{% else %}<div class="ai-success-note">No capacity or inbound-stock warnings were recorded for this recommendation.</div>{% endif %}
+    <p class="ai-panel-footnote">{{ recommendation.method_note }}</p>
+  </section>
+</div>
+
+<section class="panel ai-validation-panel"><div class="panel-header"><div><div class="eyebrow">PRODUCT-LEVEL HOLDOUT VALIDATION</div><h2>Compare forecasting methods</h2><p>All evaluated methods use the same chronological holdout for this product. Lower MAE, RMSE, WAPE and sMAPE indicate smaller errors on this historical period, not guaranteed future accuracy.</p></div></div>
+  {% if model_comparison.models %}<div class="table-wrap"><table class="data-table ai-model-comparison-table"><thead><tr><th>Method</th><th>Status</th><th>MAE</th><th>RMSE</th><th>WAPE</th><th>sMAPE</th></tr></thead><tbody>{% for model in model_comparison.models %}<tr><td><strong>{{ model.label }}</strong>{% if model.training_basis %}<small class="cell-subtext">{{ model.training_basis|cut:'_'|title }}</small>{% endif %}{% if model.warning %}<small class="cell-subtext">{{ model.warning }}</small>{% endif %}</td><td>{% if model.status == 'evaluated' %}<span class="status-chip status-fresh">Evaluated</span>{% else %}<span class="status-chip status-neutral">Skipped</span><small class="cell-subtext">{{ model.reason }}</small>{% endif %}</td>{% if model.metrics %}<td>{{ model.metrics.mae|floatformat:3 }}</td><td>{{ model.metrics.rmse|floatformat:3 }}</td><td>{{ model.metrics.wape_percent|floatformat:2 }}%</td><td>{{ model.metrics.smape_percent|floatformat:2 }}%</td>{% else %}<td>—</td><td>—</td><td>—</td><td>—</td>{% endif %}</tr>{% endfor %}</tbody></table></div>
+  <div class="ai-comparison-footnote">Holdout: {{ model_comparison.holdout_start }} to {{ model_comparison.holdout_end }} · {{ model_comparison.holdout_days }} days. {% if model_comparison.best_by_wape %}Lowest WAPE: {{ model_comparison.best_by_wape|cut:'_'|title }}.{% endif %} {{ model_comparison.selection_note }}</div>
+  {% elif metrics_meta.model_comparison_error %}<div class="ai-warning-list"><p>{{ metrics_meta.model_comparison_error }}</p></div>{% else %}<p class="ai-panel-footnote">No same-product model comparison is available for this run.</p>{% endif %}
+</section>
+{% endblock %}

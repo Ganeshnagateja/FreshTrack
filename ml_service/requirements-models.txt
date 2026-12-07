@@ -1,0 +1,5 @@
+-r requirements.txt
+# Full Milestone 2 model candidates. These are installed in the ML service image
+# so Prophet forecasting and trained TensorFlow LSTM inference are both usable.
+prophet>=1.5,<2.0
+tensorflow-cpu>=2.21,<2.22

@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}FreshTrack · Less waste, better food operations{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/landing.css' %}">{% endblock %}
+{% block guest_content %}
+<div class="ft-public" id="top">
+  <div class="ft-admin-strip"><span>FOOD SYSTEMS · INVENTORY · RECOVERY</span><a href="{% url 'admin:login' %}?next={% url 'admin_console' %}" class="ft-admin-link">Admin sign in <span aria-hidden="true">↗</span></a></div>
+  <header class="ft-site-header">
+    <a class="ft-brand" href="{% url 'landing' %}" aria-label="FreshTrack home"><span class="ft-brand-symbol"><i></i><i></i><i></i></span><span>freshtrack<span class="ft-brand-period">.</span><small>FOOD OPERATIONS PLATFORM</small></span></a>
+    <nav class="ft-main-nav" aria-label="Main navigation"><a href="#platform">Platform</a><a href="#workflow">How it works</a><a href="#portals">Who it's for</a></nav>
+    <a href="#portals" class="ft-nav-cta">Choose your portal <span>↘</span></a>
+    <button class="ft-mobile-menu" type="button" aria-expanded="false" aria-controls="ft-mobile-nav" id="ftMobileToggle" aria-label="Open navigation"><svg aria-hidden="true"><use href="#i-menu"></use></svg><span data-public-menu-label>Menu</span></button>
+  </header>
+  <nav class="ft-mobile-nav" id="ft-mobile-nav" aria-label="Mobile navigation" aria-hidden="true" inert><a href="#platform">Platform</a><a href="#workflow">How it works</a><a href="#portals">Who it's for</a><a href="{% url 'admin:login' %}?next={% url 'admin_console' %}">Admin sign in</a></nav>
+
+  <main>
+    <section class="ft-hero">
+      <div class="ft-hero-copy">
+        <span class="ft-kicker"><span class="ft-kicker-dot"></span> A smarter chain from stock to community</span>
+        <h1>Make food count.<br><em>Not waste.</em></h1>
+        <p class="ft-hero-description">FreshTrack helps food businesses stay ahead of expiry, understand demand, and make surplus food easier to put to good use.</p>
+        <div class="ft-hero-actions"><a class="ft-button ft-button-dark" href="{% url 'restaurant_login' %}">Restaurant sign in <span>↗</span></a><a class="ft-button ft-button-outline" href="{% url 'ngo_login' %}">NGO & community kitchen <span>↗</span></a></div>
+        <div class="ft-hero-footnote"><span class="ft-mini-check">✓</span> Separate workspaces for businesses and recipient organisations</div>
+      </div>
+      <div class="ft-hero-art" aria-label="Illustration of food inventory moving through a coordinated system">
+        <div class="ft-art-topline"><span>FRESHTRACK / LIVE OPERATIONS</span><span class="ft-live-dot"></span></div>
+        <div class="ft-art-orbit ft-orbit-one"></div><div class="ft-art-orbit ft-orbit-two"></div>
+        <div class="ft-art-produce"><span class="ft-produce-leaf leaf-one"></span><span class="ft-produce-leaf leaf-two"></span><span class="ft-produce-stem"></span><span class="ft-produce-body"></span><span class="ft-produce-shine"></span></div>
+        <div class="ft-float-card ft-card-expiry"><span class="ft-float-icon ft-coral">!</span><span><small>EXPIRY WATCH</small><strong>Attention before it's too late</strong></span><span class="ft-card-arrow">↗</span></div>
+        <div class="ft-float-card ft-card-stock"><span class="ft-stock-symbol">↗</span><span><small>STOCK SIGNAL</small><strong>One clear view of inventory</strong></span></div>
+        <div class="ft-art-bottom"><span>TRACK</span><b>→</b><span>FORECAST</span><b>→</b><span>REDISTRIBUTE</span></div>
+      </div>
+    </section>
+
+    <section class="ft-trust-row"><div><strong>01</strong><span>Inventory control</span></div><div><strong>02</strong><span>Expiry intelligence</span></div><div><strong>03</strong><span>Demand planning</span></div><div><strong>04</strong><span>Surplus recovery</span></div></section>
+
+    <section class="ft-section ft-platform" id="platform">
+      <div class="ft-section-intro"><span class="ft-section-label">THE PLATFORM</span><h2>From stockroom clarity<br>to <em>less wasted food.</em></h2></div>
+      <p class="ft-section-summary">A connected workflow for the people who manage food every day—and the organisations that can put surplus to use.</p>
+      <div class="ft-feature-grid">
+        <article class="ft-feature-card feature-ivory"><div class="ft-feature-index">01 / OPERATIONS</div><div class="ft-feature-icon"><span class="ft-icon-box">▦</span></div><h3>Know what you have.</h3><p>Keep a reliable inventory with manual entry, CSV bulk import, stock adjustments, product categories, and traceable activity.</p><a href="#portals">Explore restaurant tools <span>↗</span></a></article>
+        <article class="ft-feature-card feature-blush"><div class="ft-feature-index">02 / FRESHNESS</div><div class="ft-feature-icon"><span class="ft-icon-ring">◷</span></div><h3>Act before expiry.</h3><p>See items approaching expiry, configure alert windows, and keep low-stock and expired products visible.</p><a href="#workflow">See the workflow <span>↗</span></a></article>
+        <article class="ft-feature-card feature-lilac"><div class="ft-feature-index">03 / INTELLIGENCE</div><div class="ft-feature-icon"><span class="ft-icon-chart">⌁</span></div><h3>Plan with evidence.</h3><p>Prepare historical sales, train demand models, review forecast performance, assess potential surplus, and inspect reorder guidance.</p><a href="#platform">Explore analytics <span>↗</span></a></article>
+        <article class="ft-feature-card feature-sand"><div class="ft-feature-index">04 / RECOVERY</div><div class="ft-feature-icon"><span class="ft-icon-heart">♡</span></div><h3>Connect surplus to need.</h3><p>Let restaurants publish available food offers, and let NGO and community-kitchen teams request pickups with status tracking.</p><a href="#portals">Explore recipient access <span>↗</span></a></article>
+      </div>
+    </section>
+
+    <section class="ft-workflow" id="workflow"><div class="ft-workflow-heading"><span class="ft-section-label ft-label-light">HOW FRESHTRACK WORKS</span><h2>Three moves.<br><em>One better outcome.</em></h2><p>Start with the data you already have, then use each step to make the next decision clearer.</p></div><div class="ft-workflow-steps"><article><span class="ft-step-number">01</span><div class="ft-step-line"></div><h3>Record</h3><p>Enter inventory, import a CSV, and track receipts, sales and waste events.</p></article><article><span class="ft-step-number">02</span><div class="ft-step-line"></div><h3>Anticipate</h3><p>Use history and expiry dates to review demand forecasts, possible surplus and stock needs.</p></article><article><span class="ft-step-number">03</span><div class="ft-step-line"></div><h3>Recover</h3><p>Publish suitable surplus, coordinate a request, and track the handoff to a recipient.</p></article></div></section>
+
+    <section class="ft-portals ft-section" id="portals">
+      <div class="ft-section-intro"><span class="ft-section-label">CHOOSE YOUR WORKSPACE</span><h2>One platform.<br><em>Three ways in.</em></h2></div>
+      <p class="ft-section-summary">Select the sign-in that matches your role. Each portal has its own permissions and tools.</p>
+      <div class="ft-portal-grid">
+        <article class="ft-portal-card ft-restaurant-card"><div class="ft-portal-top"><span class="ft-portal-number">PORTAL 01</span><span class="ft-portal-icon">▦</span></div><h3>Restaurant & food business</h3><p>For restaurants, grocery stores, supermarkets and food-service teams managing stock and supply.</p><ul><li>Inventory, CSV import and stock movements</li><li>Expiry alerts and food categories</li><li>Historical sales and demand forecasts</li><li>Waste-risk and reorder analysis</li><li>POS integration tools and surplus offers</li></ul><div class="ft-portal-actions"><a class="ft-button ft-button-dark" href="{% url 'restaurant_login' %}">Restaurant login <span>↗</span></a><a class="ft-text-link" href="{% url 'register_kind' kind='restaurant' %}">Create restaurant workspace</a></div></article>
+        <article class="ft-portal-card ft-ngo-card"><div class="ft-portal-top"><span class="ft-portal-number">PORTAL 02</span><span class="ft-portal-icon">♡</span></div><h3>NGO & community kitchen</h3><p>For food banks, charities, community kitchens and recipient organisations coordinating food recovery.</p><ul><li>Browse available surplus food offers</li><li>Review quantities, expiry and pickup details</li><li>Request a pickup and follow its status</li><li>Review accepted and completed donations</li><li>Keep recipient activity in one workspace</li></ul><div class="ft-portal-actions"><a class="ft-button ft-button-plum" href="{% url 'ngo_login' %}">NGO login <span>↗</span></a><a class="ft-text-link" href="{% url 'register_kind' kind='ngo' %}">Create NGO workspace</a></div></article>
+        <article class="ft-portal-card ft-admin-card"><div class="ft-portal-top"><span class="ft-portal-number">PORTAL 03 / RESTRICTED</span><span class="ft-portal-icon">⌘</span></div><h3>Platform administrator</h3><p>For authorised administrators responsible for platform-wide records, users, workspaces and system configuration.</p><ul><li>Review business and NGO workspaces</li><li>Open Django's administration site</li><li>Manage application records and user access</li><li>Delete a workspace and its associated data</li><li>Review inventory, history and analysis records</li></ul><div class="ft-portal-actions"><a class="ft-button ft-button-outline" href="{% url 'admin:login' %}?next={% url 'admin_console' %}">Admin sign in <span>↗</span></a><small>Admin accounts are created by a trusted operator—not public registration.</small></div></article>
+      </div>
+    </section>
+
+    <section class="ft-safety-band"><div><span class="ft-section-label">BUILT AROUND ACCOUNTABILITY</span><h2>Separate data.<br><em>Clear responsibility.</em></h2></div><div class="ft-safety-points"><p><span>✓</span> Restaurant and NGO workspaces use separate organisation records.</p><p><span>✓</span> Role-specific sign-in routes prevent accidental portal switching.</p><p><span>✓</span> Platform-wide deletion is reserved for superuser administrators.</p><p><span>✓</span> Forecasts show their data origin so demo results are not mistaken for real history.</p></div></section>
+  </main>
+  <footer class="ft-footer"><a class="ft-brand" href="{% url 'landing' %}"><span class="ft-brand-symbol"><i></i><i></i><i></i></span><span>freshtrack<span class="ft-brand-period">.</span><small>FOOD OPERATIONS PLATFORM</small></span></a><span>Better stock decisions. More food recovered.</span><a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">Back to top ↑</a></footer>
+</div>
+{% endblock %}
+{% block extra_js %}{% endblock %}

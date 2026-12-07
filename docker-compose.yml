@@ -1,0 +1,109 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: freshtrack
+      POSTGRES_USER: freshtrack
+      POSTGRES_PASSWORD: freshtrack_dev_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U freshtrack -d freshtrack"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  web:
+    build: .
+    restart: unless-stopped
+    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/accounts/login/', timeout=3).read()"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-dev-only-change-me-before-deployment}
+      DJANGO_DEBUG: ${DJANGO_DEBUG:-True}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-127.0.0.1,localhost,web}
+      DATABASE_URL: postgresql://freshtrack:freshtrack_dev_password@db:5432/freshtrack
+      DJANGO_EMAIL_BACKEND: django.core.mail.backends.console.EmailBackend
+      DEFAULT_FROM_EMAIL: "FreshTrack <alerts@example.local>"
+      ML_SERVICE_URL: http://ml-api:8010
+      ML_SERVICE_TOKEN: ${ML_SERVICE_TOKEN:-local-development-ml-token}
+    depends_on:
+      db:
+        condition: service_healthy
+      ml-api:
+        condition: service_healthy
+
+  ml-api:
+    image: freshtrack-signal-desk-ml-api:latest
+    build:
+      context: ./ml_service
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      ML_SERVICE_TOKEN: ${ML_SERVICE_TOKEN:-local-development-ml-token}
+      ML_ARTIFACT_DIR: /app/artifacts
+    ports:
+      - "8010:8010"
+    volumes:
+      - ml_model_store:/app/artifacts
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json,urllib.request; d=json.load(urllib.request.urlopen('http://127.0.0.1:8010/health', timeout=3)); assert d['status']=='ok'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    depends_on:
+      ml-trainer:
+        condition: service_completed_successfully
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8010"]
+
+  # One-time bootstrap: train the global/category model, Prophet candidates, and
+  # LSTM before the API becomes healthy. A marker lives in the same persistent
+  # artifact volume, so normal restarts do not repeat long-running training.
+  ml-trainer:
+    image: freshtrack-signal-desk-ml-api:latest
+    build:
+      context: ./ml_service
+      dockerfile: Dockerfile
+    restart: "no"
+    command: ["python", "-m", "app.ensure_trained"]
+    environment:
+      ML_ARTIFACT_DIR: /app/artifacts
+      FRESHTRACK_MODEL_BUNDLE_VERSION: freshtrack-m2-full-models-v3
+      FRESHTRACK_FORCE_RETRAIN: ${FRESHTRACK_FORCE_RETRAIN:-0}
+    volumes:
+      - ml_model_store:/app/artifacts
+
+  scheduler:
+    build: .
+    restart: unless-stopped
+    command: ["python", "manage.py", "schedule_forecasts"]
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-dev-only-change-me-before-deployment}
+      DJANGO_DEBUG: ${DJANGO_DEBUG:-True}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-127.0.0.1,localhost,web,scheduler}
+      DATABASE_URL: postgresql://freshtrack:freshtrack_dev_password@db:5432/freshtrack
+      DJANGO_EMAIL_BACKEND: django.core.mail.backends.console.EmailBackend
+      DEFAULT_FROM_EMAIL: "FreshTrack <alerts@example.local>"
+      ML_SERVICE_URL: http://ml-api:8010
+      ML_SERVICE_TOKEN: ${ML_SERVICE_TOKEN:-local-development-ml-token}
+    depends_on:
+      db:
+        condition: service_healthy
+      ml-api:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  ml_model_store:

@@ -1,0 +1,114 @@
+{
+  "dataset_origin": "synthetic_demo",
+  "training_rows": 5195,
+  "supervised_rows": 5335,
+  "series_count": 5,
+  "date_start": "2023-10-26",
+  "date_end": "2026-10-24",
+  "holdout_start": "2026-09-27",
+  "holdout_end": "2026-10-24",
+  "holdout_days": 28,
+  "metrics": {
+    "lagged_gradient_boosting": {
+      "mae": 1.8094,
+      "rmse": 2.3168,
+      "wape_percent": 11.035,
+      "smape_percent": 11.375
+    },
+    "seasonal_naive": {
+      "mae": 2.4413,
+      "rmse": 3.2612,
+      "wape_percent": 14.888,
+      "smape_percent": 15.373
+    }
+  },
+  "per_series": {
+    "DEMO-APL-001": {
+      "gradient_boosting": {
+        "mae": 2.0496,
+        "rmse": 2.3337,
+        "wape_percent": 17.308,
+        "smape_percent": 16.481
+      },
+      "seasonal_naive": {
+        "mae": 2.928,
+        "rmse": 3.684,
+        "wape_percent": 24.727,
+        "smape_percent": 21.2
+      },
+      "holdout_points": 28
+    },
+    "DEMO-BAN-001": {
+      "gradient_boosting": {
+        "mae": 1.7413,
+        "rmse": 2.1326,
+        "wape_percent": 9.497,
+        "smape_percent": 9.556
+      },
+      "seasonal_naive": {
+        "mae": 3.1494,
+        "rmse": 3.9921,
+        "wape_percent": 17.177,
+        "smape_percent": 18.648
+      },
+      "holdout_points": 28
+    },
+    "DEMO-POT-001": {
+      "gradient_boosting": {
+        "mae": 2.1372,
+        "rmse": 2.8023,
+        "wape_percent": 9.22,
+        "smape_percent": 9.463
+      },
+      "seasonal_naive": {
+        "mae": 2.6044,
+        "rmse": 3.1891,
+        "wape_percent": 11.235,
+        "smape_percent": 11.409
+      },
+      "holdout_points": 28
+    },
+    "DEMO-SPN-001": {
+      "gradient_boosting": {
+        "mae": 0.8807,
+        "rmse": 1.1127,
+        "wape_percent": 9.758,
+        "smape_percent": 9.831
+      },
+      "seasonal_naive": {
+        "mae": 1.2683,
+        "rmse": 1.7062,
+        "wape_percent": 14.054,
+        "smape_percent": 13.598
+      },
+      "holdout_points": 28
+    },
+    "DEMO-TOM-001": {
+      "gradient_boosting": {
+        "mae": 2.2385,
+        "rmse": 2.7845,
+        "wape_percent": 11.416,
+        "smape_percent": 11.543
+      },
+      "seasonal_naive": {
+        "mae": 2.2563,
+        "rmse": 3.2537,
+        "wape_percent": 11.507,
+        "smape_percent": 12.011
+      },
+      "holdout_points": 28
+    }
+  },
+  "models_available": [
+    "lagged_gradient_boosting",
+    "seasonal_naive"
+  ],
+  "optional_models": {
+    "prophet": "not trained by default; enable with --include-prophet and install ml_service/requirements-models.txt",
+    "lstm": "not trained by default; enable with --include-lstm and install ml_service/requirements-models.txt"
+  },
+  "target_integrity": "sales_quantity target values were never imputed; invalid/missing target rows were dropped during cleaning.",
+  "best_model": "lagged_gradient_boosting",
+  "best_model_selection_rule": "Lower aggregate WAPE on a chronological recursive holdout; seasonal-naive is retained if it is more accurate.",
+  "interval_abs_error_p90": 3.8838
+}

@@ -1,0 +1,54 @@
+{
+  "dataset_origin": "synthetic_demo",
+  "training_rows": 1039,
+  "supervised_rows": 1067,
+  "series_count": 1,
+  "date_start": "2023-10-26",
+  "date_end": "2026-10-24",
+  "holdout_start": "2026-09-27",
+  "holdout_end": "2026-10-24",
+  "holdout_days": 28,
+  "metrics": {
+    "lagged_gradient_boosting": {
+      "mae": 4.6935,
+      "rmse": 6.4356,
+      "wape_percent": 11.873,
+      "smape_percent": 11.603
+    },
+    "seasonal_naive": {
+      "mae": 6.0949,
+      "rmse": 7.164,
+      "wape_percent": 15.418,
+      "smape_percent": 16.048
+    }
+  },
+  "per_series": {
+    "DEMO-BRD-001": {
+      "gradient_boosting": {
+        "mae": 4.6935,
+        "rmse": 6.4356,
+        "wape_percent": 11.873,
+        "smape_percent": 11.603
+      },
+      "seasonal_naive": {
+        "mae": 6.0949,
+        "rmse": 7.164,
+        "wape_percent": 15.418,
+        "smape_percent": 16.048
+      },
+      "holdout_points": 28
+    }
+  },
+  "models_available": [
+    "lagged_gradient_boosting",
+    "seasonal_naive"
+  ],
+  "optional_models": {
+    "prophet": "not trained by default; enable with --include-prophet and install ml_service/requirements-models.txt",
+    "lstm": "not trained by default; enable with --include-lstm and install ml_service/requirements-models.txt"
+  },
+  "target_integrity": "sales_quantity target values were never imputed; invalid/missing target rows were dropped during cleaning.",
+  "best_model": "lagged_gradient_boosting",
+  "best_model_selection_rule": "Lower aggregate WAPE on a chronological recursive holdout; seasonal-naive is retained if it is more accurate.",
+  "interval_abs_error_p90": 9.2818
+}

@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Workspace location · FreshTrack{% endblock %}
+{% block breadcrumb %}Workspace / Location profile{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/redistribution.css' %}">{% endblock %}
+{% block content %}
+<section class="page-heading dashboard-heading"><div><div class="eyebrow">PROXIMITY MATCHING <span class="eyebrow-line"></span></div><h1>Workspace location<span class="heading-period">.</span></h1><p>Keep your primary collection address and coordinates current. NGO recommendations use exact listing pickup coordinates when provided, otherwise this workspace location.</p></div></section>
+<section class="panel recent-panel ft-appointment-form"><div class="panel-header"><div><div class="eyebrow">RESTAURANT PROFILE</div><h2>Pickup and contact details</h2><p>Latitude and longitude are optional but must be entered as a pair. Use a trusted map source to copy the pickup point coordinates.</p></div></div><form method="post" class="ft-form-grid">{% csrf_token %}{{ form.non_field_errors }}{% for field in form %}<div class="ft-form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>{% endfor %}<div><button class="button button-primary" type="submit">Save workspace location</button></div></form></section>
+{% endblock %}

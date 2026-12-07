@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Forecasts &amp; Waste Risk · FreshTrack{% endblock %}
+{% block breadcrumb %}Forecasting / Analytics{% endblock %}
+{% block content %}
+<section class="page-heading ai-page-heading"><div><div class="eyebrow">MILESTONE 2 / PREDICTIVE OPERATIONS <span class="eyebrow-line"></span></div><h1>Forecasts &amp; waste risk<span class="heading-period">.</span></h1><p>Use dated sales history to forecast demand, estimate potential surplus before expiry, and generate capacity-aware reorder suggestions.</p></div><a href="{% url 'data_lab' %}" class="button button-secondary">Review historical data →</a></section>
+
+<section class="ai-status-banner {% if ml_health.trained_model_available %}ai-status-ready{% else %}ai-status-warn{% endif %}">
+  <span class="ai-status-mark">{% if ml_health.trained_model_available %}✓{% else %}!{% endif %}</span>
+  <div><strong>{% if ml_health.trained_model_available %}Prediction service is available{% else %}Prediction service needs attention{% endif %}</strong>
+    <p>{% if ml_health.trained_model_available %}Model artifact: {{ ml_health.model_version|default:'trained model available' }}. Forecasts are generated from this workspace's historical sales series; sample-data metrics are not a promise of real-world accuracy.{% else %}{{ ml_health.message|default:'The ML service is not healthy or the trained model artifact is missing.' }} Check the ml-api container and training artifacts.{% endif %}</p>
+  </div><span class="ai-service-pill">{{ ml_health.status|upper }}</span>
+</section>
+
+<section class="metric-grid ai-metric-grid" aria-label="Model and data health">
+  <article class="metric-card metric-light"><div class="metric-card-top"><span class="metric-label">Sales history records</span><span class="metric-icon blue-icon"><svg><use href="#i-layers"></use></svg></span></div><div class="metric-value">{{ history_summary.sales_records }}</div><div class="metric-footnote">Dated sale observations in this workspace</div></article>
+  <article class="metric-card metric-light"><div class="metric-card-top"><span class="metric-label">Products with sales history</span><span class="metric-icon green-icon"><svg><use href="#i-box"></use></svg></span></div><div class="metric-value">{{ history_summary.products_with_sales }}</div><div class="metric-footnote">Products available for demand analysis</div></article>
+  <article class="metric-card metric-light"><div class="metric-card-top"><span class="metric-label">Recorded calendar dates</span><span class="metric-icon amber-icon"><svg><use href="#i-calendar"></use></svg></span></div><div class="metric-value">{{ history_summary.recorded_dates }}</div><div class="metric-footnote">Unique dates across all sales records</div></article>
+  <article class="metric-card metric-light"><div class="metric-card-top"><span class="metric-label">Best demo benchmark WAPE</span><span class="metric-icon purple-icon"><svg><use href="#i-trend"></use></svg></span></div><div class="metric-value">{% if best_model_wape != None %}{{ best_model_wape|floatformat:1 }}%{% else %}—{% endif %}</div><div class="metric-footnote">{{ best_model_label }} · synthetic holdout, not a live-store metric</div></article>
+</section>
+{% if history_summary.synthetic_sales_records %}<section class="ai-data-note ai-provenance-banner"><strong>Synthetic data is present in this workspace.</strong><p>{{ history_summary.synthetic_sales_records }} synthetic demo sales records were found. Any forecast using those records is for demonstration only. Import and verify real historical sales before using predictions for operational decisions.</p></section>{% endif %}
+
+<div class="ai-work-grid">
+  <section class="panel ai-analysis-panel">
+    <div class="panel-header"><div><div class="eyebrow">ON-DEMAND ANALYSIS</div><h2>Generate an item analysis</h2><p>Forecast demand, assess expiry exposure, and suggest a reorder quantity for one product.</p></div><span class="dataset-badge">MODEL + RULES</span></div>
+    <form method="post" action="{% url 'generate_ai_analysis' %}" class="ai-analysis-form">{% csrf_token %}
+      {% if form.non_field_errors %}<div class="form-alert">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="form-field"><label for="id_item">Product</label>{{ form.item }}{% for error in form.item.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+      <div class="ai-form-row"><div class="form-field"><label for="id_horizon_days">Forecast horizon</label>{{ form.horizon_days }}{% for error in form.horizon_days.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div><div class="form-field"><label for="id_model">Forecast method</label>{{ form.model }}{% for error in form.model.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div></div>
+      <label class="ai-gap-consent"><span>{{ form.assume_missing_zero }}</span><span><strong>My sales history is complete</strong><small>Only select this if omitted dates really mean zero sales. Otherwise import missing daily records first.</small></span></label>
+      {% for error in form.assume_missing_zero.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+      <div class="ai-guardrail"><strong>History requirement</strong><p>At least 56 consecutive daily observations are required, with recent data. A longer 90–365+ day history is preferred. The forecast will not fill unknown dates silently.</p></div>
+      <div class="form-actions"><button class="button button-primary" type="submit" {% if not ml_health.trained_model_available or not history_summary.products_with_sales %}disabled{% endif %}>Generate analysis <svg><use href="#i-arrow"></use></svg></button><a href="{% url 'data_lab' %}" class="button button-ghost">Open Data Lab</a></div>
+    </form>
+  </section>
+
+  <section class="panel ai-model-panel">
+    <div class="panel-header"><div><div class="eyebrow">MODEL VALIDATION</div><h2>Training benchmark</h2><p>Chronological holdout comparisons on the bundled synthetic dataset. Use real workspace history to assess operational performance.</p></div></div>
+    {% if model_metrics.metrics %}
+    <div class="ai-model-metrics">
+      <div class="ai-model-line"><span>Lagged Gradient Boosting</span><strong>{{ model_metrics.metrics.lagged_gradient_boosting.wape_percent|floatformat:2 }}% WAPE</strong></div>
+      <div class="ai-metric-track"><span style="width:{{ model_metrics.metrics.lagged_gradient_boosting.wape_percent|floatformat:0 }}%"></span></div>
+      <div class="ai-model-line"><span>Weekly seasonal baseline</span><strong>{{ model_metrics.metrics.seasonal_naive.wape_percent|floatformat:2 }}% WAPE</strong></div>
+      <div class="ai-metric-track ai-metric-track-muted"><span style="width:{{ model_metrics.metrics.seasonal_naive.wape_percent|floatformat:0 }}%"></span></div>
+      <div class="ai-data-note"><strong>Training data: {{ model_metrics.series_count }} synthetic SKUs</strong><p>{{ model_metrics.date_start }} through {{ model_metrics.date_end }}. These metrics measure the bundled generated demo set only. Re-train and validate using your store's historical sales before relying on business forecasts.</p></div>
+      <div class="ai-model-line"><span>Prophet · training status</span><strong>{{ model_metrics.optional_training.prophet.status|default:"not run"|title }}</strong></div>
+      {% if model_metrics.optional_training.prophet.status == "trained" %}<div class="ai-model-line ai-model-detail"><span>Prophet holdout WAPE</span><strong>{{ model_metrics.optional_training.prophet.metrics.wape_percent|floatformat:2 }}%</strong></div><div class="ai-model-line ai-model-detail"><span>Prophet per-SKU models saved</span><strong>{{ model_metrics.optional_training.prophet.series_models|default:0 }}</strong></div>{% elif model_metrics.optional_training.prophet.reason %}<p class="ai-training-note">Prophet training was skipped: {{ model_metrics.optional_training.prophet.reason }}</p>{% endif %}
+      <div class="ai-model-line"><span>LSTM · training status</span><strong>{{ model_metrics.optional_training.lstm.status|default:"not run"|title }}</strong></div>
+      {% if model_metrics.optional_training.lstm.status == "trained" %}<div class="ai-model-line ai-model-detail"><span>LSTM holdout WAPE</span><strong>{{ model_metrics.optional_training.lstm.holdout_metrics.wape_percent|floatformat:2 }}%</strong></div><div class="ai-model-line ai-model-detail"><span>LSTM products evaluated</span><strong>{{ model_metrics.optional_training.lstm.products_evaluated|default:0 }}</strong></div>{% elif model_metrics.optional_training.lstm.reason %}<p class="ai-training-note">LSTM training was skipped: {{ model_metrics.optional_training.lstm.reason }}</p>{% endif %}
+    </div>
+    {% else %}<div class="empty-state compact-empty"><strong>Benchmark metrics unavailable</strong><p>Run <code>python -m app.train</code> inside the ML service to train the default model and write its evaluation report.</p></div>{% endif %}
+  </section>
+</div>
+
+<section class="panel ai-runs-panel"><div class="panel-header"><div><div class="eyebrow">PERSISTED ANALYSES</div><h2>Recent forecast runs</h2><p>Results are scoped to {{ request.user.organization.name }} and saved for auditability.</p></div><span class="result-count">{{ runs|length }} recent</span></div>
+  {% if runs %}<div class="table-wrap"><table class="data-table"><thead><tr><th>Product</th><th>Generated</th><th>Model selected</th><th>Horizon</th><th>Risk level</th><th>Suggested reorder</th><th></th></tr></thead><tbody>{% for run in runs %}<tr><td><strong>{{ run.item.name }}</strong><small class="cell-subtext">{{ run.item.sku|default:'No SKU' }}</small></td><td>{{ run.created_at|date:'d M Y, H:i' }}</td><td><code>{{ run.model_name }}</code><small class="cell-subtext">{{ run.history_points }} daily points</small><small class="cell-subtext">{% if run.data_origin == 'synthetic_demo' %}Synthetic demo history{% elif run.validation_metrics.meta.model_basis == 'bundled_synthetic_global_model' %}Synthetic global model fallback{% else %}Workspace history{% endif %}</small></td><td>{{ run.horizon_days }} days</td><td>{% if run.risk_assessment.assessable %}<span class="risk-chip risk-{{ run.risk_assessment.risk_level }}">{{ run.risk_assessment.get_risk_level_display }} · {{ run.risk_assessment.risk_score }}</span>{% else %}<span class="risk-chip risk-unknown">Unknown</span>{% endif %}</td><td>{{ run.reorder_recommendation.suggested_quantity|floatformat:3 }} {{ run.item.unit }}</td><td><a class="table-action" href="{% url 'ai_run_detail' run.pk %}">Details →</a></td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<div class="empty-state"><span class="empty-illustration"><svg><use href="#i-trend"></use></svg></span><strong>No analyses generated yet</strong><p>Import enough dated sales records in Data Lab, then generate your first forecast from the form above.</p><div class="empty-actions"><a href="{% url 'data_lab' %}" class="button button-primary">Open Historical Data Lab</a></div></div>{% endif %}
+</section>
+
+<section class="ai-method-note"><span>i</span><p><strong>Interpretation:</strong> demand forecasts are model outputs, waste-risk scores are deterministic rules combining expiry urgency and forecasted surplus, and reorder quantities use forecast demand, lead time, safety stock and storage capacity. They are decision-support estimates, not guaranteed outcomes or automatic purchase orders.</p></section>
+{% endblock %}

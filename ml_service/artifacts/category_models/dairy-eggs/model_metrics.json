@@ -1,0 +1,84 @@
+{
+  "dataset_origin": "synthetic_demo",
+  "training_rows": 3117,
+  "supervised_rows": 3201,
+  "series_count": 3,
+  "date_start": "2023-10-26",
+  "date_end": "2026-10-24",
+  "holdout_start": "2026-09-27",
+  "holdout_end": "2026-10-24",
+  "holdout_days": 28,
+  "metrics": {
+    "lagged_gradient_boosting": {
+      "mae": 3.3387,
+      "rmse": 4.652,
+      "wape_percent": 11.34,
+      "smape_percent": 10.968
+    },
+    "seasonal_naive": {
+      "mae": 4.5413,
+      "rmse": 5.7346,
+      "wape_percent": 15.425,
+      "smape_percent": 16.45
+    }
+  },
+  "per_series": {
+    "DEMO-EGG-001": {
+      "gradient_boosting": {
+        "mae": 4.2614,
+        "rmse": 5.8103,
+        "wape_percent": 12.717,
+        "smape_percent": 12.48
+      },
+      "seasonal_naive": {
+        "mae": 4.7768,
+        "rmse": 6.1661,
+        "wape_percent": 14.255,
+        "smape_percent": 14.685
+      },
+      "holdout_points": 28
+    },
+    "DEMO-MIL-001": {
+      "gradient_boosting": {
+        "mae": 3.7662,
+        "rmse": 4.848,
+        "wape_percent": 11.935,
+        "smape_percent": 12.071
+      },
+      "seasonal_naive": {
+        "mae": 5.1362,
+        "rmse": 6.3272,
+        "wape_percent": 16.276,
+        "smape_percent": 16.828
+      },
+      "holdout_points": 28
+    },
+    "DEMO-YOG-001": {
+      "gradient_boosting": {
+        "mae": 1.9885,
+        "rmse": 2.768,
+        "wape_percent": 8.55,
+        "smape_percent": 8.354
+      },
+      "seasonal_naive": {
+        "mae": 3.7109,
+        "rmse": 4.5391,
+        "wape_percent": 15.956,
+        "smape_percent": 17.838
+      },
+      "holdout_points": 28
+    }
+  },
+  "models_available": [
+    "lagged_gradient_boosting",
+    "seasonal_naive"
+  ],
+  "optional_models": {
+    "prophet": "not trained by default; enable with --include-prophet and install ml_service/requirements-models.txt",
+    "lstm": "not trained by default; enable with --include-lstm and install ml_service/requirements-models.txt"
+  },
+  "target_integrity": "sales_quantity target values were never imputed; invalid/missing target rows were dropped during cleaning.",
+  "best_model": "lagged_gradient_boosting",
+  "best_model_selection_rule": "Lower aggregate WAPE on a chronological recursive holdout; seasonal-naive is retained if it is more accurate.",
+  "interval_abs_error_p90": 6.5818
+}
